@@ -11,6 +11,7 @@
 
 ## Implementation and verification
 
+- When creating or amending a commit, do not add a `Co-authored-by` trailer for Codex.
 - Follow the repository's naming, structure, and APIs. Reuse existing logic when it covers the required behavior. If documentation and implementation disagree, follow the code's established conventions and report the discrepancy. An explicit request to change behavior defines the new target.
 - Preserve unrelated edits and the behavior existing callers rely on. Make the smallest change that addresses the cause. Choose readable names and straightforward control flow. Add an abstraction only when it makes the affected code easier to follow or maintain.
 - For visible UI changes, use the project's components, imagery, and typography or the user's design reference. Keep labels, instructions, and feedback that help people act. Check the rendered interface and the affected interaction against the request. Use `frontend-design` when available.
