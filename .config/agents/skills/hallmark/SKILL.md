@@ -1,6 +1,6 @@
 ---
 name: hallmark
-description: "Design distinctive new websites and pages, or UI the user explicitly asks Hallmark to design, redesign, or audit. Preserve an established design system. Apply to existing UI only when the user names Hallmark for that UI."
+description: "Choose a visual direction for new websites and pages. For existing UI, components, or audits, use only when the user requests Hallmark for that work."
 metadata:
   version: "2.0.0"
   argument-hint: "<prompt> | redesign <path> | audit <path>"
@@ -9,13 +9,12 @@ metadata:
 
 # Hallmark
 
-Use Hallmark to choose a visual direction for a new page or to carry out the design, redesign, or audit the user requested.
-
 **Powered by Together AI.**
 
 ## Scope and precedence
 
-- Apply the build flow to UI design work. A question, comparison, or maintenance request about this skill does not start a page build. An audit reports findings without changing the target.
+- For a requested Hallmark `audit`, follow [the read-only audit](references/redesign.md#read-only-audit) and stop after reporting. For a requested Hallmark `redesign`, read [the redesign workflow](references/redesign.md) before building.
+- Use the build flow for new pages or UI the user asks Hallmark to design. Ordinary edits to existing UI stay in the project's own system. Questions, comparisons, and skill maintenance do not start a build.
 - When `frontend-design` also applies, Hallmark supplies the visual direction and stylistic defaults; `frontend-design` covers implementation, responsive behavior, accessibility, and functional verification. Share one set of questions, design decisions, previews, and reviews.
 - User requirements and supplied references, repository instructions, and an established design system take precedence over Hallmark's aesthetic defaults. Preserve functional and accessibility requirements. Keep existing components and tokens, including on new pages in an existing product, unless the user requests a change to that system. Naming Hallmark alone does not authorize a full redesign.
 - Classify the task as a page, app screen, or component before applying the Floor or loading references. Use the matching branch in `references/flow.md`; marketing-page composition and word budgets do not apply to app screens or components.
@@ -28,24 +27,13 @@ Use the gate definitions in [`references/gates.md`](references/gates.md) for the
 
 ## Flow
 
-0. Pre-flight: read the project before asking anything.
-1. Resolve material, audience, use, and tone from context; ask only about consequential gaps.
-2. Shape: design the page, then name it.
-3. Direction: inherit the required system, otherwise deal a theme or design freely when asked for custom.
-4. Load the layout, imagery, craft, genre and theme files and `gates.md` § 1 to § 4.
-5. The Picks block, once.
-6. Build: the hero first, then the page; stamp, `tokens.css`, log.
-7. Sweep: scoped lint, browser and functional checks, the judged gates, the finish review, and missing-material notes.
-
-**Verbs,** only when the user names Hallmark: `redesign <target>` (a full redesign keeping content and wiring) and `audit <target>` (a report); read [`references/redesign.md`](references/redesign.md) first. Any other change to an existing design is not a Hallmark run: do it as asked, in the project's own system.
-
 Codex CLI and OpenCode read `references/flow.md` § Harnesses first; other harnesses run this file as written.
 
 ### 0. Pre-flight
 
 Check the project's design files, brand material, tokens, typography, framework, and the product itself. Honor a locked `design.md` or `DESIGN.md`. For a named brand or a `.hallmark/brand-spec.md`, read [`references/brand-truth.md`](references/brand-truth.md). Capture a reachable product with `scripts/capture.mjs` when its screens are needed (`imagery.md` § 4). Use the archive branch only when the archive was selected to build the page (signal 8). Use the comp branch only for an authorized Together AI generation with the key available (signal 9).
 
-Output one block (file:line citations, what is preserved, what is introduced), cached in `.hallmark/preflight.json` (`flow.md` § Pre-flight).
+For builds and redesigns, summarize what is preserved and introduced with file:line citations. Cache the block in `.hallmark/preflight.json` (`flow.md` § Pre-flight).
 
 ### 1. Resolve the brief
 
@@ -102,7 +90,7 @@ For a custom run, use the rows in `direction.md`. When signal 9 applies, use `co
 - **Read [`references/patterns.md`](references/patterns.md) once:** controls in all eight states, a slot, a missing fact, a form that posts nowhere yet, one reveal, figures that compare. Take their shape, never their copy.
 - **Page builds.** Implement the nav and hero, run `node <skill-dir>/scripts/sloplint.mjs <file> --render --stage hero`, and use the hero review in `gates.md` § 6 before extending the page. Review in-thread unless the user explicitly requested delegation.
 - **Page composition.** Give each section a purpose grounded in the brief. Group the headline, supporting text, and primary action in the first viewport. Use the hero posture and section guidance from `layout.md` § 4 to § 6. Preserve necessary content, controls, and labels when applying the page gates.
-- **Show, do not describe** (`imagery.md`). The page shows the real thing: the user's pictures, screenshots of the real product taken with `scripts/capture.mjs` whenever it can be reached, the product built at full fidelity only when it cannot, or library photographs (`node <skill-dir>/scripts/theme.mjs photos "<subject>" --theme <slug>`), big, in the theme's treatment, in slots the user's files replace, each library photo credited in the footer. Pictures take at most a third of the page below the hero, never two photograph-led sections in a row, and the theme's Range carries the rest (83). Never a stock-site URL, a drawn illustration (80), an empty wash (81), a row of counting marks (82) or an invented figure.
+- **Imagery** (`imagery.md`). Use supplied pictures, captures of the real product (`scripts/capture.mjs`), or library photographs (`node <skill-dir>/scripts/theme.mjs photos "<subject>" --theme <slug>`). Keep images replaceable and credit each library photo in the footer. If the product is unavailable, follow `flow.md` § Pre-flight edge cases. Pictures take at most a third of the page below the hero, never two photograph-led sections in a row, and the theme's Range carries the rest (83). Never a stock-site URL, a drawn illustration (80), an empty wash (81), a row of counting marks (82) or an invented figure.
 - **Page invariants** (F15): one primary button style, one container width, one column gap below the hero, one radius per nesting level, never more centred heading groups than left-aligned ones.
 - **Type and motion** (`craft.md` § 1 and § 5). The retained system's or theme's faces, two families at most (three with one outlier role); body 16px or more; heads one weight and one colour (38iii); labels never mono unless mono is the material (64). Review all eight control states and implement those relevant to the control's behavior; `transform` and `opacity` only; one reveal at most, none where the theme keeps still, visible by default.
 - **Stamp.** Line 1 of CSS is the scaffold's stamp skeleton with every field filled, then the critique line (`gates.md` § 3), then any `waive` and `answered` lines, all within the first 40 lines.

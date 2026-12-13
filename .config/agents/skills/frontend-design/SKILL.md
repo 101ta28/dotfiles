@@ -5,7 +5,7 @@ description: Design and implement frontend interfaces. Use when building or chan
 
 # Frontend Design
 
-Use the requested screen, component, or user flow as the unit of work. Check the existing product, its components and tokens, and any supplied design reference. New pages in an existing product inherit its visual system unless the user asks to change it. When Hallmark also applies, use its visual direction once and carry it through implementation and verification here.
+Work within the requested screen, component, or user flow. For a review alone, report findings without editing the UI. New pages inherit the product's components, tokens, and visual system unless the user requests a change. Follow supplied references. When Hallmark also applies, use its visual direction and share a single implementation and verification pass. Ordinary edits to existing UI do not require Hallmark.
 
 ## Choose what to change
 

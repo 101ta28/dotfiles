@@ -296,7 +296,7 @@ Global instructions hold shared communication and work boundaries. Detailed Japa
 
 `frontend-design` preserves the existing design system. For a new screen, it uses the user's primary task to decide which product content to emphasize. For an existing screen, it identifies where the design makes that task harder, then checks the fix at compact and wide widths using the same content and state.
 
-When used together, `hallmark` supplies visual direction and `frontend-design` covers implementation, accessibility, and checks on the rendered interface. Both follow the brief and the existing design system. Hallmark uses Inspo when it was selected to build the page and uses Together AI for design comps only when generation is authorized for the task and the key is available.
+When used together, `hallmark` supplies visual direction and `frontend-design` covers implementation, accessibility, and checks on the rendered interface. Both follow the brief and the existing design system. Use Hallmark on existing UI only when requested by name. Its `audit` workflow reports findings without changing project files and keeps generated artifacts outside the project. Hallmark uses Inspo when it was selected to build the page and uses Together AI for design comps only when generation is authorized for the task and the key is available.
 
 The two writing skills clarify subjects and operations and improve sentence flow while preserving facts and conditions. They include editing examples and choose wording and structure for the context, without fixed sentence-length or list-ratio targets.
 

@@ -1,6 +1,14 @@
 # Redesign
 
-Loaded only when the user names Hallmark with `redesign` or `audit` (`/hallmark redesign <target>`, *redesign the site with Hallmark*). A request that changes an existing design without naming Hallmark (a restyle, new colours or a new theme, a polish, a redesign, a small edit) never loads this file: it is done as asked, in the project's own system. A redesign is a build whose material is the page that exists: SKILL.md still binds, and this file says what the run keeps, what replaces the Step 1 ask and what the sweep adds. The target is the user's own code (a file, a folder, a route on a dev server); a live URL with no source behind it can only be audited, through `--url`.
+Use the requested file, directory, or route as the target. A redesign requires editable source. If only a live URL is available, explain that limit and ask before substituting an audit.
+
+## Read-only audit
+
+For `audit <target>`, inspect the existing design and project constraints without writing a pre-flight cache, stamp, log, or fixes. Choose the page, app, or component scope. Use the relevant parts of [gates.md](gates.md) § 1, § 4 and § 5.
+
+1. For source files, run static checks with `node <skill-dir>/scripts/sloplint.mjs <target> --scope <scope> --json`. Include `--genre <genre>` when known. Keep the raw findings.
+2. Inspect the rendered target with available browser tools. For a live URL, assess only what you can observe. If a build, server, or render check writes files, use a disposable copy outside the project. Run URL-only lint from a temporary directory with `node <skill-dir>/scripts/sloplint.mjs --url <url> --scope <scope> --json`. Both `--render` and `--url` can save screenshots, including beside input HTML. Reserve `--before` and `--kept` for redesigns.
+3. Report what works, what interferes with the page's purpose, and findings by tier with source locations or visible evidence. Recommend the lightest change that addresses each issue and identify any unverified checks. Stop here.
 
 ## What a redesign keeps
 
@@ -35,11 +43,9 @@ The depths do not blend: a polish that finds the concept wrong says so and recom
 node <skill-dir>/scripts/sloplint.mjs <target> --genre <genre> --render --before [--url <route> ...] [--scope app]
 ```
 
-It prints the findings grouped by gate and writes them to `.hallmark/before.txt`, the screenshots to `.hallmark/before/` and the record to `.hallmark/before.json`: every link, form, field, inline handler, test hook, script tag, selector a script queries, heading and figure. Git ignores the folder's screenshots and records.
+The redesign baseline includes `.hallmark/before.json` for content and wiring, `before.txt` when there are findings, and screenshots under `.hallmark/before/` when rendering succeeds. Check the actual output paths and preserve any existing records needed for other work.
 
 3. Look at the screenshots before you weigh the findings, so the linter does not write the verdict, then give the read in four lines: what the page is for (the audience, the one action); what works and stays (at least one thing); what reads as generated (the worst tells, by gate); what is broken.
-
-**`audit <target>` stops here.** It loads `gates.md` § 1, § 4 and § 5, walks the judged gates from the screenshots, and reports the findings by tier with `file:line`, the read, the lightest depth that settles them and what only a deeper one would. It changes none of the project's files.
 
 ## The ask
 
