@@ -1,5 +1,5 @@
 model = "gpt-6.3-astra"
-model_reasoning_effort = "xhigh"
+model_reasoning_effort = "medium"
 
 [tui]
 status_line = ["model-with-reasoning", "current-dir", "permissions", "approval-mode", "thread-name"]

@@ -172,7 +172,7 @@ codex --version
 nvim ~/.codex/AGENTS.md
 ```
 
-`installer.sh` と `update.sh` は、`.config/.codex/config.toml` にある項目を `~/.codex/config.toml` に反映します。初回は `uv` が TOML ライブラリの `tomlkit` を取得します。同期のたびに、モデル（`model`）を `gpt-6.3-astra` に、推論レベル（`model_reasoning_effort`）を `xhigh` に設定します。ステータス行（`tui.status_line`）には権限と承認モードを含む表示項目の一覧を適用します。キー割り当てなどの個人設定は保持します。
+`installer.sh` と `update.sh` は、`.config/.codex/config.toml` にある項目を `~/.codex/config.toml` に反映します。初回は `uv` が TOML ライブラリの `tomlkit` を取得します。同期のたびに、モデル（`model`）を `gpt-6.3-astra` に、推論レベル（`model_reasoning_effort`）を `medium` に設定します。ステータス行（`tui.status_line`）には権限と承認モードを含む表示項目の一覧を適用します。キー割り当てなどの個人設定は保持します。
 
 両スクリプトは `.config/.codex/rules/*.rules` を `~/.codex/rules/` へコピーします。同名ファイルは更新し、それ以外のルールファイルは保持します。ローカルで保存した承認を含む `default.rules` も保持されます。同期後は Codex を再起動して設定とルールを読み込んでください。
 
