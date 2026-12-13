@@ -1,6 +1,6 @@
 ---
 name: japanese-tech-writing
-description: 日本語の技術文書・記事・書籍原稿を執筆・推敲し、意味と条件を保ちながら主述関係や操作の説明を明確にする。短い会話応答やコードだけの変更には適用しない。
+description: 日本語の技術文書、技術記事、技術書を執筆・推敲するときに使う。仕様や根拠、操作の主体と条件を正確に伝える。短い回答やコードだけの変更には使わない。
 license: Unlicense（https://gist.github.com/k16shikano/67625f2a7d96e3bbdfae8d571a936063）
 ---
 

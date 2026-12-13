@@ -1,6 +1,6 @@
 ---
 name: jj
-description: Work with Jujutsu (jj) repositories, including changes, history rewrites, conflicts, bookmarks, and Git remotes. Use when the user requests jj operations or the relevant workspace uses .jj; do not migrate a Git-only repository merely to apply this skill.
+description: Use for Jujutsu (jj) operations or version control in a .jj workspace, including colocated Git repositories, history rewrites, conflicts, bookmarks, and remotes.
 ---
 
 # Jujutsu (jj)
@@ -11,8 +11,8 @@ Use jj's working-copy and change model for the requested repository task. Keep e
 
 - Check `jj --version` and locate the applicable `.jj` directory, including in ancestors of the current directory. A colocated workspace can have both `.jj` and `.git`; the presence of `.git` alone does not make it a Git-only workflow.
 - Run `jj root` to confirm the workspace. If jj is absent or the directory is not a jj workspace, report that fact; installation, cloning, and migration belong only to tasks that request them.
-- Inspect `jj status`, `jj diff`, and a bounded `jj log`, such as `jj log -n 15`. Inspect bookmarks or remotes when the task depends on them. Record existing changes before editing.
-- Most jj commands, including status and diff, can snapshot working files. For inspection that must avoid snapshotting, use `--ignore-working-copy` and explain that the recorded revision may be stale. To inspect a fixed repository view without merging concurrent operations, use `--at-op=OP_ID` with inspection commands.
+- Most jj commands, including status and diff, can snapshot working files. For inspection that must avoid snapshotting, use `--ignore-working-copy`. This shows recorded state and can miss unsnapshotted edits. Check the actual files before concluding they are unchanged. Use `--at-op=OP_ID` to inspect a fixed repository view without merging concurrent operations.
+- Before editing, identify existing changes with `jj status` and inspect the relevant diff. Read a bounded log (e.g. `jj log -n 15`), bookmarks, or remotes when the task depends on them.
 - The examples target [jj 0.47.1](https://docs.jj-vcs.dev/v0.47.1/). For version-sensitive commands, use the installed `jj help COMMAND` and `jj help -k TOPIC`, or select the matching version in the [official documentation](https://docs.jj-vcs.dev/latest/). Use `--no-pager --color never` for plain-text output.
 
 ## Apply the jj model

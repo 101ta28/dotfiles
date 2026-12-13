@@ -313,7 +313,7 @@ nutlope/hallmark hallmark
 local jj
 ```
 
-同期対象は外部スキル4件（`hallmark`、`yomiyasu`、`herdr`、`find-skills`）とローカルスキル6件（`cognitive-rhythm-writing`、`frontend-design`、`grilling`、`herdr-app`、`japanese-tech-writing`、`jj`）です。ローカルスキルを追加するには、一覧と同じディレクトリ内に `skills/<名前>/SKILL.md` を作り、`local <名前>` を一覧へ追記します。名前の重複、書式の不備、ローカルディレクトリの `SKILL.md` 欠落がある場合は、スキルのインストールやコピーを始める前に同期を中止します。`npx` がない場合は警告を出して外部スキルの導入を省略し、ローカルファイルのコピーは続けます。
+同期対象は外部スキル5件（`hallmark`、`yomiyasu`、`herdr`、`agent-browser`、`find-skills`）とローカルスキル6件（`cognitive-rhythm-writing`、`frontend-design`、`grilling`、`herdr-app`、`japanese-tech-writing`、`jj`）です。ローカルスキルを追加するには、一覧と同じディレクトリ内に `skills/<名前>/SKILL.md` を作り、`local <名前>` を一覧へ追記します。名前の重複、書式の不備、ローカルディレクトリの `SKILL.md` 欠落がある場合は、スキルのインストールやコピーを始める前に同期を中止します。`npx` がない場合は警告を出して外部スキルの導入を省略し、ローカルファイルのコピーは続けます。
 
 `hallmark` の導入後には `.config/agents/skills/hallmark/` のファイルを上書きコピーします。このディレクトリには、独自に変更した `SKILL.md`、`references/flow.md`、`references/gates.md`、`references/redesign.md`、参照検証スクリプトとそのテスト、配布元のライセンスを保存しています。本文のサイズ制限を守るため、ページ構成の詳細と Picks の出力例は `references/flow.md` に分けています。拡張フィールドは `metadata` 配下に置き、検証スクリプトはこの形式と配布元の version フィールドの両方に対応しています。その他のスクリプト・テーマ・資料は引き続き `nutlope/hallmark` から導入します。この順序でローカルの変更を毎回復元するため、配布元の更新時には互換性を確認してください。
 
