@@ -31,6 +31,7 @@ cmp "$checkout/.config/.codex/config.toml" "$target"
 cat > "$target" <<'EOF'
 # Personal settings
 model = "local-model"
+model_reasoning_effort = "medium"
 [tui]
 status_line = [
   "old-item",
@@ -57,7 +58,8 @@ import tomllib
 managed, actual = (tomllib.loads(Path(path).read_text()) for path in sys.argv[1:])
 assert actual["tui"].pop("status_line") == managed["tui"]["status_line"]
 assert actual == {
-    "model": "local-model",
+    "model": managed["model"],
+    "model_reasoning_effort": managed["model_reasoning_effort"],
     "tui": {"keymap": {"chat": {"next_permission_mode": "f6"}}},
     "projects": {"/my project": {"trust_level": "trusted"}},
     "skills": {"config": [{"path": "first"}, {"path": "second"}]},

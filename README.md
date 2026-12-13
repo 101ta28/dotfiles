@@ -172,7 +172,7 @@ codex --version
 nvim ~/.codex/AGENTS.md
 ```
 
-`installer.sh` and `update.sh` merge the keys in `.config/.codex/config.toml` into `~/.codex/config.toml`. On the first run, `uv` downloads the TOML library (`tomlkit`). The repository currently sets `tui.status_line`, including the permissions and approval mode indicators. Each update applies this list and preserves personal settings such as keybindings.
+`installer.sh` and `update.sh` merge the keys in `.config/.codex/config.toml` into `~/.codex/config.toml`. On the first run, `uv` downloads the TOML library (`tomlkit`). Each sync sets `model` to `gpt-6.3-astra` and `model_reasoning_effort` to `xhigh`. It also applies the `tui.status_line` list, including the permissions and approval mode indicators, and preserves personal settings such as keybindings.
 
 Both scripts also copy `.config/.codex/rules/*.rules` to `~/.codex/rules/`. Files with the same name are updated; other rule files, including locally saved approvals in `default.rules`, are preserved. Restart Codex after syncing to load the settings and rules.
 
