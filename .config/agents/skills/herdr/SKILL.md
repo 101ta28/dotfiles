@@ -17,24 +17,24 @@ The local workflow below takes precedence over the bundled skill's default sibli
 
 ## Choose when and where to work
 
-Use a separate terminal for long-running servers, watch processes, test suites, or logs when keeping the main terminal available helps. Run short commands and tightly coupled inspection directly. Start another agent only when the user explicitly requests delegation.
+Run short commands and brief setup directly. Use a separate terminal for work that runs alongside the task or needs independent monitoring. Start another agent only when the user explicitly requests delegation.
 
 For repository work, select the destination before creating any layout:
 
-1. Resolve the task's repository root from its actual working directory with `jj root` or `git rev-parse --show-toplevel`. Compare canonical paths; distinct checkouts and worktrees remain distinct.
-2. Inspect `herdr workspace list` and `herdr pane list`. Match the workspace using its label and the repository roots of its panes' `cwd` / `foreground_cwd`. A lone matching pane in a space for another repository may be misplaced; it does not establish the destination.
-3. Treat `HERDR_WORKSPACE_ID`, `HERDR_TAB_ID`, `HERDR_PANE_ID`, and `pane current --current` as inherited caller context. Verify live membership before using them; UI focus, sidebar position, and a label alone are insufficient.
-4. If no existing workspace matches unambiguously, create one with `herdr workspace create --cwd <repository-root> --label <repository-name> --no-focus`. This is part of the authorized local workflow and needs no additional confirmation. Read `.result.workspace`, `.result.tab`, and `.result.root_pane`, verify membership and directory, and use that initial tab and pane. If creation fails, report it; never fall back to a different repository's space.
+1. Resolve the task's canonical repository or worktree root on the target machine with `jj root` or `git rev-parse --show-toplevel`.
+2. Locate the development pane in `herdr workspace list` and `herdr pane list`. Verify live membership before relying on `HERDR_PANE_ID`, `HERDR_TAB_ID`, `HERDR_WORKSPACE_ID`, or `herdr pane current --current`. If the development pane's `foreground_cwd` resolves to the task root, reuse its workspace even if its launch `cwd` or workspace label differs.
+3. Otherwise inspect the existing workspaces and their panes on that machine. Reuse a workspace for the same checkout. If several remain plausible, ask which one. A label, UI focus, or failed lookup cannot establish a match or absence.
+4. Only after confirming no match, run `herdr workspace create --cwd <repository-root> --label <repository-name> --no-focus`. Verify `.result.workspace`, `.result.tab`, and `.result.root_pane` and use that initial tab and pane. For a dev server, name the initial tab with `herdr tab rename <tab-id> dev-server`. On failure, inspect the live state before retrying. Never fall back to an unrelated workspace.
 
 If the task explicitly names another destination, honor it. For non-repository work, use the requested directory and verified workspace rather than inventing a repository.
 
-For additional background work, prefer a separate tab:
+In an existing workspace, prefer a separate tab for concurrent work. Start a development server in a named tab by default. Split the development pane when the user wants the logs alongside the work.
 
 ```sh
-herdr tab create --workspace <verified-workspace-id> --cwd <task-directory> --no-focus
+herdr tab create --workspace <verified-workspace-id> --cwd <task-directory> --label dev-server --no-focus
 ```
 
-Read `.result.tab` and `.result.root_pane`; verify their `workspace_id` and directory before running anything. `--cwd` sets a directory, not the destination workspace.
+Use a task-specific label for other work. Verify the workspace and directory of `.result.tab` and `.result.root_pane` before running anything. Routine task-local tabs, splits, and a missing repository workspace are authorized.
 
 When a split suits the requested layout, inspect `herdr pane layout --pane <verified-pane-id>` and split that explicit pane:
 

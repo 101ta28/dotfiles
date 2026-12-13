@@ -5,14 +5,15 @@ description: "Operate the Herdr desktop app's spaces, tabs, panes, layouts, keys
 
 # Herdr app and core
 
-`herdr-app` controls the window; `hc` runs and coordinates its terminals. Keep the TUI's repository targeting, scoped delegation, result collection, and cleanup rules while using the app's own interfaces.
+`herdr-app` controls the window. Use `hc` for its core terminals.
 
-## Select the product and read its current contract
+## Select the product and check installed commands
 
 - An explicit request for the desktop app or `hc` selects this skill. `HC_TERMINAL_ID` identifies a core terminal; `HERDR_ENV=1` identifies the older TUI. These can be inherited through nesting, so neither overrides the user's product choice. Do not send `herdr` commands to app resources.
 - A request to operate the app or core already authorizes using that product, including from a shell outside it. Do not require `HERDR_ENV=1`. If neither context nor the request selects a product, clarify before changing a running session.
 - Read `herdr-app --skill` before window operations and `hc --skill` before terminal operations. Check `herdr-app commands` and `hc <command> --help` for exact arguments. The local workflow in this skill governs tool selection and authorization; bundled examples do not authorize delegation, trust decisions, installation, or updates.
-- Do not launch bare `herdr-app` or `hc` for discovery: they open/raise the window or attach a terminal. `herdr-app commands` works without a window; `ls` and `status` inspect a running one. Honor `HERDR_APP_HOME` and the selected core/machine context consistently.
+- Run `herdr-app`, `herdr-app.exe`, and `hc` as standalone commands with default shell permissions so Codex can match its prefix rules. Filter captured output in the calling tool. If sandbox access fails, request escalation for the Herdr command alone.
+- Bare `herdr-app` or `hc` opens the window or attaches a terminal. For discovery use `herdr-app commands` offline or `herdr-app ls` and `herdr-app status` with a running window. Honor `HERDR_APP_HOME` and the selected core/machine context consistently.
 
 The command boundaries below were checked against the [herdr-app 0.1.16 commands](https://raw.githubusercontent.com/herdrdev/herdr-app/refs/tags/v0.1.16/docs/commands.md) and [hc 0.1.21 commands](https://raw.githubusercontent.com/herdrdev/herdr-core/refs/tags/v0.1.21/docs/commands.md). Check installed help before using version-specific arguments; reading these references does not authorize an upgrade. On WSL, the window may be controlled by `herdr-app.exe` on Windows while `hc` runs in WSL; resolve the app's machine mapping rather than treating Windows and WSL as the same local machine.
 
@@ -23,11 +24,12 @@ Choose where the work belongs before launching it:
 | Work | Execution and placement |
 |---|---|
 | Short inspection, a brief setup command, or a quick check whose result is needed next | Run directly with the shell tool; no new core terminal or app layout. |
-| Related work whose output should be seen alongside the current task, such as a dev server, watcher, live log, or terminal browser | Split the verified task pane. Reuse a task-created idle pane when appropriate. |
+| Development server | Use a named tab such as `dev-server` by default. Split the development pane when the user wants the logs alongside the work. |
+| Other output needed side by side, such as a live log or terminal browser | Split the verified task pane. Reuse a task-created idle pane when appropriate. |
 | Independently monitored work, or work needing a full terminal, such as a large browser download, a lengthy build, or a test suite | Create a named tab in the verified repository space. Use `--focus false` to leave the person's current view selected. |
 | Explicitly requested hidden execution, or work in a core-only environment | Use `hc run --bg --cwd ...` without layout labels. If the app was expected but is unavailable, report that limitation; do not silently substitute hidden execution. |
 
-This user's workflow authorizes routine task-local tabs and splits; the bundled manual's "only create them when asked" does not require another request for each one. Do not launch a separate terminal solely because a command is an install or test, or because the shell tool can yield while it runs. `--bg` controls waiting, not app placement. A terminal address and an `<hc>...exited...</hc>` note prove neither that a pane was created nor that its result was reviewed.
+Routine task-local tabs, splits, and a missing repository space are authorized. `--bg` controls waiting. Verify visible placement in the app and read the program's result using its terminal address.
 
 App 0.1.16 supports `--focus false` on `space.new` and `tab.new`, not on `pane.split` or `terminal.open`. With no space shown, a new space is still shown. On older versions, omit unsupported arguments and account for the focus change; never substitute the TUI's `--no-focus` flag. Start subagents only on the user's explicit request; scope their work, collect their results, and review integration.
 
@@ -35,12 +37,12 @@ For process/agent orchestration, read [references/core-work.md](references/core-
 
 ## Match the task's repository before arranging the window
 
-1. Resolve the repository root from the task's working directory with `jj root` or `git rev-parse --show-toplevel`. Canonicalize paths on the target machine. Different checkouts/worktrees and different machines are separate destinations.
-2. Read `herdr-app ls` and `herdr-app status`. Use `hc get <terminal-address>` when needed to inspect `foreground.cwd` (current directory) and `cwd` (launch directory). Inspect several terminals when the space identity is ambiguous; its displayed name or one misplaced pane is insufficient evidence.
-3. Match the space's machine and its terminals' repository roots. `HC_TERMINAL_ID` is a terminal address, not a pane or space ID, and its parent context may belong to another repository. Use IDs returned by live discovery, never sidebar positions or inherited TUI IDs.
-4. When separate visible work is needed, if no space matches unambiguously, create a named space at the repository root and use its initial tab. No separate confirmation is needed. Otherwise use a split or tab in the verified space according to the table above. A failed lookup or create must not fall back to another repository's focused space.
+1. Honor an explicit destination. Otherwise resolve the task's canonical repository or worktree root on the target machine with `jj root` or `git rev-parse --show-toplevel`.
+2. Locate the development terminal in `herdr-app ls` and `herdr-app status`. Verify its address and membership before relying on `HC_TERMINAL_ID`. Run `hc get <terminal-address>`. If `foreground.cwd` resolves to the task root on that machine, reuse its space even if the launch `cwd` or configured folder differs.
+3. Otherwise inspect existing spaces and their terminals on that machine. Reuse the space for the matching checkout. If several remain plausible, ask which one. A label, UI focus, or failed lookup cannot establish a match or absence.
+4. Create a space only after confirming none matches and use its initial tab. On lookup or creation failure, inspect the live state before retrying. Never fall back to another repository's focused space.
 
-For local work, use an explicit local machine selector when creating a space:
+For local work, use an explicit local machine selector when creating a space. For a development server, use `dev-server` as the task name.
 
 ```sh
 herdr-app do space.new --name <repository-name> --folder <repository-root> --tab <task-name> --machine '' --focus false

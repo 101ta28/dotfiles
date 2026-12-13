@@ -6,8 +6,6 @@ Read `hc --skill` and relevant command help for the installed runtime. This refe
 
 Use the [placement rules in SKILL.md](../SKILL.md#choose-direct-execution-a-split-or-a-tab) before launching. Run short commands directly. For work that needs a separate terminal in the app, launch it in the chosen tab or split and keep that terminal's address. `hc run --bg` alone only creates a core terminal; it does not arrange a pane.
 
-For example, a brief package setup stays in the shell tool. A large Chromium download that should continue alongside other work belongs in a named setup tab with `--focus false`; a dev server whose logs should remain beside the current work belongs in a split. The program's name alone does not determine placement.
-
 Only for hidden execution or a core-only environment, choose an explicit task directory and a useful unique name:
 
 ```sh
