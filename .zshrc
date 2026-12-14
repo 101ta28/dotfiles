@@ -27,6 +27,18 @@ alias vim="nvim"
 # Environment Variables
 # ============================================================================
 
+# Herdr can start WSL shells without the distro name used by VS Code's launcher.
+if [[ -n ${HC_TERMINAL_ID:-} && -z ${WSL_DISTRO_NAME:-} ]] && (( $+commands[wslpath] )); then
+  () {
+    local root
+    root=$(command wslpath -m / 2>/dev/null) || return 0
+    if [[ $root == //wsl.localhost/* || $root == '//wsl$/'* ]]; then
+      root=${root%/}
+      export WSL_DISTRO_NAME="${root##*/}"
+    fi
+  }
+fi
+
 # Input Method
 # export GTK_IM_MODULE=fcitx
 # export QT_IM_MODULE=fcitx
