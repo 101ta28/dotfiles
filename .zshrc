@@ -92,6 +92,14 @@ load_tool_completions
 # Custom Functions and Completions
 # ============================================================================
 
+# Herdr reads /proc/<foreground group leader>/cwd, which Codex can deny.
+# Keep sh as the group leader by waiting for Codex and returning its status.
+if [[ -n ${HC_TERMINAL_ID:-} && $OSTYPE == linux* && -o interactive ]]; then
+  codex() {
+    command sh -c 'codex "$@"; exit $?' codex "$@"
+  }
+fi
+
 # UV run completion modifier
 _uv_run_mod() {
   if [[ "$words[2]" == "run" && "$words[CURRENT]" != -* ]]; then

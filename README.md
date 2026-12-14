@@ -241,6 +241,8 @@ The local skills read the installed `herdr --skill`, `herdr-app --skill`, and `h
 
 ### Herdr app (Linux / Windows)
 
+In Herdr terminals on Linux and WSL, interactive zsh keeps a shell running while `codex` runs so Herdr can read the directory where you started Codex. If you change directories in the first terminal before starting Codex, the automatic space name reflects the new location. Manually assigned names stay unchanged.
+
 The shared [`.config/herdr-app/keys.json`](.config/herdr-app/keys.json) passes `F1`–`F12`, `Alt+Arrow`, and `Ctrl+Left/Right` to the terminal program. Apply it on the OS running the Herdr app window, including Windows when the terminal runs in WSL.
 
 To cycle permission modes in Codex CLI 0.172.0, add the following bindings to the Codex user configuration on the OS running **Codex** (`%USERPROFILE%\.codex\config.toml` on Windows, `~/.codex/config.toml` on Linux or WSL). If either table exists, edit its entries in place. The newline binding keeps the other default keys and removes `Ctrl+J`.

@@ -241,6 +241,8 @@ herdr server reload-config
 
 ### Herdr app（Linux / Windows）
 
+Linux / WSL の Herdr 端末では、対話型 zsh から `codex` を起動すると、起動時の作業ディレクトリを Herdr が読み取れるようにシェルを1つ残します。これにより、移動後に Codex を起動しても、space の自動名に最初の端末の移動先が反映されます。手動で付けた名前は変わりません。
+
 共通の [`.config/herdr-app/keys.json`](.config/herdr-app/keys.json) は、`F1`～`F12`、`Alt+矢印`、`Ctrl+←/→` を端末内のプログラムへ渡します。Herdr のキー設定は、アプリのウィンドウを開く OS に適用します。Windows 版の Herdr から WSL を使う場合も、Windows 側に適用してください。
 
 Codex CLI 0.172.0 で権限モードを切り替えるには、**Codex を起動する OS** のユーザー設定に次のキーを追加します。設定ファイルは Windows では `%USERPROFILE%\.codex\config.toml`、Linux・WSL では `~/.codex/config.toml` です。同じテーブルがすでにある場合は、その中の項目を編集してください。改行は既定の割り当てから `Ctrl+J` だけを外しています。
