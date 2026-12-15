@@ -37,7 +37,9 @@ status_line = [
   "old-item",
 ]
 [tui.keymap.chat]
-next_permission_mode = "f6"
+next_permission_mode = "f8"
+[tui.keymap.editor]
+insert_newline = ["shift-enter"]
 [[skills.config]]
 path = "first"
 [projects."/my project"]
@@ -60,7 +62,10 @@ assert actual["tui"].pop("status_line") == managed["tui"]["status_line"]
 assert actual == {
     "model": managed["model"],
     "model_reasoning_effort": managed["model_reasoning_effort"],
-    "tui": {"keymap": {"chat": {"next_permission_mode": "f6"}}},
+    "tui": {"keymap": {
+        "chat": {"next_permission_mode": "f6", "previous_permission_mode": "f5"},
+        "editor": {"insert_newline": ["shift-enter"]},
+    }},
     "projects": {"/my project": {"trust_level": "trusted"}},
     "skills": {"config": [{"path": "first"}, {"path": "second"}]},
 }

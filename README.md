@@ -168,7 +168,7 @@ codex --version
 nvim ~/.codex/AGENTS.md
 ```
 
-`installer.sh` and `update.sh` merge the keys in `.config/.codex/config.toml` into `~/.codex/config.toml`. On each sync, `uv` checks for the latest compatible version of `tomlkit`. Each sync sets `model` to `gpt-6.3-astra` and `model_reasoning_effort` to `medium`. It also applies the `tui.status_line` list, including the permissions and approval mode indicators, and preserves personal settings such as keybindings.
+`installer.sh` and `update.sh` merge the keys in `.config/.codex/config.toml` into `~/.codex/config.toml`. On each sync, `uv` checks for the latest compatible version of `tomlkit`. Each sync sets `model` to `gpt-6.3-astra` and `model_reasoning_effort` to `medium`. It also applies the `tui.status_line` list, including the permissions and approval mode indicators, and binds `F5` and `F6` to cycle permission modes. Other keybindings and personal settings are preserved.
 
 Both scripts also copy `.config/.codex/rules/*.rules` to `~/.codex/rules/`. Files with the same name are updated; other rule files, including locally saved approvals in `default.rules`, are preserved. Restart Codex after syncing to load the settings and rules.
 
@@ -243,13 +243,17 @@ In Herdr terminals on Linux and WSL, interactive zsh keeps a shell running while
 
 The shared [`.config/herdr-app/keys.json`](.config/herdr-app/keys.json) passes `F1`–`F12`, `Alt+Arrow`, and `Ctrl+Left/Right` to the terminal program. Apply it on the OS running the Herdr app window, including Windows when the terminal runs in WSL.
 
-To cycle permission modes in Codex CLI 0.172.0, add the following bindings to the Codex user configuration on the OS running **Codex** (`%USERPROFILE%\.codex\config.toml` on Windows, `~/.codex/config.toml` on Linux or WSL). If either table exists, edit its entries in place. The newline binding keeps the other default keys and removes `Ctrl+J`.
+On Linux and WSL, `installer.sh` and `update.sh` sync the permission mode bindings to `~/.codex/config.toml` and skills to `~/.agents/skills/`. If Codex itself runs on Windows, add these bindings to `%USERPROFILE%\.codex\config.toml`. Edit the existing table if present.
 
 ```toml
 [tui.keymap.chat]
 next_permission_mode = "f6"
 previous_permission_mode = "f5"
+```
 
+Optionally, add the following manually to remove `Ctrl+J` from the newline bindings.
+
+```toml
 [tui.keymap.editor]
 insert_newline = ["ctrl-m", "enter", "shift-enter", "alt-enter"]
 ```

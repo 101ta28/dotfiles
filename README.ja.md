@@ -168,7 +168,7 @@ codex --version
 nvim ~/.codex/AGENTS.md
 ```
 
-`installer.sh` と `update.sh` は、`.config/.codex/config.toml` にある項目を `~/.codex/config.toml` に反映します。初回は `uv` が TOML ライブラリの `tomlkit` を取得します。同期のたびに、モデル（`model`）を `gpt-6.3-astra` に、推論レベル（`model_reasoning_effort`）を `medium` に設定します。ステータス行（`tui.status_line`）には権限と承認モードを含む表示項目の一覧を適用します。キー割り当てなどの個人設定は保持します。
+`installer.sh` と `update.sh` は、`.config/.codex/config.toml` にある項目を `~/.codex/config.toml` に反映します。初回は `uv` が TOML ライブラリの `tomlkit` を取得します。同期のたびに、モデル（`model`）を `gpt-6.3-astra` に、推論レベル（`model_reasoning_effort`）を `medium` に設定します。ステータス行（`tui.status_line`）には権限と承認モードを含む表示項目の一覧を適用します。権限モードの切り替えには `F5` と `F6` を割り当てます。管理対象外のキー割り当てや個人設定は保持します。
 
 両スクリプトは `.config/.codex/rules/*.rules` を `~/.codex/rules/` へコピーします。同名ファイルは更新し、それ以外のルールファイルは保持します。ローカルで保存した承認を含む `default.rules` も保持されます。同期後は Codex を再起動して設定とルールを読み込んでください。
 
@@ -243,13 +243,17 @@ Linux / WSL の Herdr 端末では、対話型 zsh から `codex` を起動す�
 
 共通の [`.config/herdr-app/keys.json`](.config/herdr-app/keys.json) は、`F1`～`F12`、`Alt+矢印`、`Ctrl+←/→` を端末内のプログラムへ渡します。Herdr のキー設定は、アプリのウィンドウを開く OS に適用します。Windows 版の Herdr から WSL を使う場合も、Windows 側に適用してください。
 
-Codex CLI 0.172.0 で権限モードを切り替えるには、**Codex を起動する OS** のユーザー設定に次のキーを追加します。設定ファイルは Windows では `%USERPROFILE%\.codex\config.toml`、Linux・WSL では `~/.codex/config.toml` です。同じテーブルがすでにある場合は、その中の項目を編集してください。改行は既定の割り当てから `Ctrl+J` だけを外しています。
+Linux・WSL では `installer.sh` と `update.sh` が権限モードのキー設定を `~/.codex/config.toml` に反映し、スキルを `~/.agents/skills/` に同期します。Windows で Codex 自体を起動する場合は、`%USERPROFILE%\.codex\config.toml` に次の設定を追加してください。既存のテーブルがあれば、その中で編集します。
 
 ```toml
 [tui.keymap.chat]
 next_permission_mode = "f6"
 previous_permission_mode = "f5"
+```
 
+必要に応じて、改行の割り当てから `Ctrl+J` を外すには、次の設定を手動で追加します。
+
+```toml
 [tui.keymap.editor]
 insert_newline = ["ctrl-m", "enter", "shift-enter", "alt-enter"]
 ```

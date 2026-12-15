@@ -3,3 +3,7 @@ model_reasoning_effort = "medium"
 
 [tui]
 status_line = ["model-with-reasoning", "current-dir", "permissions", "approval-mode", "thread-name"]
+
+[tui.keymap.chat]
+next_permission_mode = "f6"
+previous_permission_mode = "f5"
