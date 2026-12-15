@@ -12,6 +12,8 @@ Personal dotfiles for development environment setup.
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/101ta28/dotfiles/main/installer.sh)"
 ```
 
+During installation and updates, the installer warns and skips steps that lack a build for the CPU architecture. On Linux ARM64 (aarch64), it installs the `agent-browser` CLI and `terminal-browser` but skips Chrome for Testing and its dependencies. With `--gpu`, it only downloads the CUDA Toolkit from the x86_64 repository on x86_64 systems.
+
 ### GPU/CUDA Development Installation
 
 For GPU development with CUDA support:

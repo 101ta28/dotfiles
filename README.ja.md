@@ -12,6 +12,8 @@
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/101ta28/dotfiles/main/installer.sh)"
 ```
 
+インストール・更新時に、CPU アーキテクチャに対応する配布物がない場合は、対象の処理を警告付きでスキップします。Linux ARM64（aarch64）では、`agent-browser` の CLI と `terminal-browser` を導入し、Chrome for Testing とその依存ライブラリの導入を省きます。`--gpu` を指定しても、x86_64 専用のリポジトリから CUDA Toolkit を取得するのは x86_64 環境だけです。
+
 ### GPU/CUDA開発環境インストール
 
 GPU開発とCUDAサポートが必要な場合：

@@ -7,6 +7,11 @@ set -e
 # =============================================================================
 DFILE_PATH="${DOTFILES_DIR:-$HOME/.dfiles}"
 DPP_DIR="$HOME/.cache/dpp"
+CPU_ARCH="$(uname -m)"
+case "$CPU_ARCH" in
+  amd64) CPU_ARCH=x86_64 ;;
+  arm64) CPU_ARCH=aarch64 ;;
+esac
 
 # バージョン情報
 NVM_VERSION="v0.40.2"
@@ -38,6 +43,18 @@ log_warn() {
 
 log_error() {
   printf "${RED}[ERROR]${NC} %s\n" "$1" >&2
+}
+
+supports_arch() {
+  local tool="$1" arch
+  shift
+  for arch in "$@"; do
+    if [[ "$CPU_ARCH" == "$arch" ]]; then
+      return 0
+    fi
+  done
+  log_warn "Skipping $tool: no installer for Linux $CPU_ARCH"
+  return 1
 }
 
 # Gitリポジトリをクローンする汎用関数
@@ -114,6 +131,7 @@ install_jujutsu() {
   fi
 
   if ! command_exists "jj" || (( ${#root_args[@]} )); then
+    supports_arch "Jujutsu release" x86_64 aarch64 || return 0
     if ! command_exists "cargo-binstall"; then
       log_info "Installing cargo-binstall..."
       cargo install cargo-binstall --locked || return $?
@@ -359,6 +377,7 @@ install_via_curl() {
 
 # ブラウザー本体と依存ライブラリを、Agent Skillsより先に用意する。
 install_browser_tools() {
+  supports_arch "agent-browser and terminal-browser" x86_64 aarch64 || return 0
   if ! linux_command_exists "agent-browser"; then
     if ! linux_command_exists "npm"; then
       log_error "npm is required to install agent-browser"
@@ -372,7 +391,9 @@ install_browser_tools() {
   fi
 
   # CLIだけ導入済みの場合や、前回のダウンロード失敗時にも復旧する。
-  agent-browser install --with-deps || return $?
+  if supports_arch "Chrome for Testing (agent-browser install --with-deps)" x86_64; then
+    agent-browser install --with-deps || return $?
+  fi
 
   export PATH="${XDG_BIN_HOME:-$HOME/.local/bin}:$PATH"
   if ! linux_command_exists "terminal-browser"; then
@@ -530,13 +551,15 @@ fi
 # Deno (dpp.vim / denops.vim)
 export DENO_INSTALL="$HOME/.deno"
 export PATH="$DENO_INSTALL/bin:$PATH"
-if ! command_exists "deno" ||
-   ! dpkg --compare-versions "$(deno --version | awk 'NR == 1 { print $2 }')" ge "$DENO_MIN_VERSION"; then
-  log_info "Installing Deno ${DENO_MIN_VERSION}+ for dpp.vim..."
-  curl -fsSL https://deno.land/install.sh | sh
-  log_success "Deno installed"
-else
-  log_info "Compatible Deno already installed"
+if supports_arch "Deno" x86_64 aarch64; then
+  if ! command_exists "deno" ||
+     ! dpkg --compare-versions "$(deno --version | awk 'NR == 1 { print $2 }')" ge "$DENO_MIN_VERSION"; then
+    log_info "Installing Deno ${DENO_MIN_VERSION}+ for dpp.vim..."
+    curl -fsSL https://deno.land/install.sh | sh
+    log_success "Deno installed"
+  else
+    log_info "Compatible Deno already installed"
+  fi
 fi
 
 # nvm + node
@@ -618,20 +641,24 @@ else
 fi
 
 # Codex CLI
-log_info "Installing or updating Codex CLI..."
-(
-  set -o pipefail
-  curl -fsSL https://chatgpt.com/codex/install.sh | sh
-)
-log_success "Codex CLI installed or updated"
+if supports_arch "Codex CLI" x86_64 aarch64; then
+  log_info "Installing or updating Codex CLI..."
+  (
+    set -o pipefail
+    curl -fsSL https://chatgpt.com/codex/install.sh | sh
+  )
+  log_success "Codex CLI installed or updated"
+fi
 
 # bun（bashでインストールするように変更）
-if [ ! -d "$HOME/.bun" ]; then
+if [ ! -d "$HOME/.bun" ] && supports_arch "Bun" x86_64 aarch64; then
   install_via_curl "Bun" "https://bun.sh/install" "dummy" "" "bash"  # bashで実行
 fi
 
 # Herdr
-install_via_curl "Herdr" "https://herdr.dev/install.sh" "herdr"
+if supports_arch "Herdr" x86_64 aarch64; then
+  install_via_curl "Herdr" "https://herdr.dev/install.sh" "herdr"
+fi
 
 
 # =============================================================================
@@ -656,7 +683,9 @@ if [ "$INSTALL_GPU" = true ]; then
   fi
   
   # CUDA Toolkit (development version)
-  if ! command_exists "nvcc"; then
+  if command_exists "nvcc"; then
+    log_info "CUDA Toolkit already installed"
+  elif supports_arch "CUDA Toolkit (Ubuntu 22.04 x86_64 repository)" x86_64; then
     log_info "Installing CUDA Toolkit..."
     wget https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/x86_64/cuda-keyring_1.1-1_all.deb
     sudo dpkg -i cuda-keyring_1.1-1_all.deb
@@ -664,13 +693,11 @@ if [ "$INSTALL_GPU" = true ]; then
     sudo apt install -y cuda-toolkit-12-6
     rm cuda-keyring_1.1-1_all.deb
     log_success "CUDA Toolkit installed"
-  else
-    log_info "CUDA Toolkit already installed"
   fi
   
   create_symlink "$DFILE_PATH/.zshrc.gpu" "$HOME/.zshrc.gpu"
 
-  log_success "GPU/CUDA development tools installation complete!"
+  log_success "GPU/CUDA setup finished."
   echo ""
   log_info "Note: You may need to restart your system for GPU drivers to work properly."
   log_info "To verify CUDA installation, run: nvidia-smi"

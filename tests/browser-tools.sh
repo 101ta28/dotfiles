@@ -48,6 +48,24 @@ chmod +x "$XDG_BIN_HOME/terminal-browser"
 EOF
 }
 
+CPU_ARCH=riscv64 install_browser_tools > "$test_root/unsupported.log"
+grep -q 'Skipping .*riscv64' "$test_root/unsupported.log"
+[ ! -s "$browser_test_log" ]
+printf 'PASS: unsupported browser CLIs skipped before npm and curl\n'
+
+CPU_ARCH=aarch64 install_browser_tools > "$test_root/arm.log"
+grep -q 'Skipping Chrome for Testing .*aarch64' "$test_root/arm.log"
+cat > "$test_root/expected.log" <<'EOF'
+npm install --global agent-browser
+curl -fsSL https://terminal-browser.sh/install
+terminal-browser --version
+EOF
+cmp "$test_root/expected.log" "$browser_test_log"
+printf 'PASS: ARM64 skips Chrome and installs both CLIs\n'
+
+rm "$XDG_BIN_HOME/agent-browser" "$XDG_BIN_HOME/terminal-browser"
+: > "$browser_test_log"
+CPU_ARCH=x86_64
 install_browser_tools > "$test_root/first.log"
 cat > "$test_root/expected.log" <<'EOF'
 npm install --global agent-browser
