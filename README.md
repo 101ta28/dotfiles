@@ -237,7 +237,7 @@ The local skills read the installed `herdr --skill`, `herdr-app --skill`, and `h
 
 ### Herdr app (Linux / Windows)
 
-In Herdr's WSL terminals, zsh uses `wslpath` to set `WSL_DISTRO_NAME` to the registered distribution name if it is missing. With the WSL extension installed in VS Code on Windows, `code .` opens the current folder through the WSL extension.
+In Herdr's WSL terminals, zsh uses `wslpath` to set `WSL_DISTRO_NAME` to the registered distribution name if it is missing. For the Windows VS Code launcher, `code .` retries the lookup if needed and passes `--remote wsl+<distribution>` and the current Linux path. If the lookup fails, set `WSL_DISTRO_NAME` to the registered name and retry. Install the WSL extension in VS Code on Windows.
 
 In Herdr terminals on Linux and WSL, interactive zsh keeps a shell running while `codex` runs so Herdr can read the directory where you started Codex. If you change directories in the first terminal before starting Codex, the automatic space name reflects the new location. Manually assigned names stay unchanged.
 

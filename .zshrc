@@ -28,13 +28,27 @@ alias vim="nvim"
 # ============================================================================
 
 # Herdr can start WSL shells without the distro name used by VS Code's launcher.
-if [[ -n ${HC_TERMINAL_ID:-} && -z ${WSL_DISTRO_NAME:-} ]] && (( $+commands[wslpath] )); then
-  () {
+if [[ -n ${HC_TERMINAL_ID:-} ]] && (( $+commands[wslpath] )); then
+  _herdr_wsl_distro() {
+    [[ -n ${WSL_DISTRO_NAME:-} ]] && return 0
     local root
-    root=$(command wslpath -m / 2>/dev/null) || return 0
-    if [[ $root == //wsl.localhost/* || $root == '//wsl$/'* ]]; then
-      root=${root%/}
-      export WSL_DISTRO_NAME="${root##*/}"
+    root=$(command wslpath -m / 2>/dev/null) || return 1
+    [[ $root == //wsl.localhost/* || $root == '//wsl$/'* ]] || return 1
+    root=${root%/}
+    [[ -n ${root##*/} ]] || return 1
+    export WSL_DISTRO_NAME="${root##*/}"
+  }
+  _herdr_wsl_distro || true
+
+  code() {
+    if [[ $# == 1 && $1 == . && $commands[code] == */'Microsoft VS Code'/bin/code ]]; then
+      _herdr_wsl_distro || {
+        print -u2 'code: Cannot determine the WSL distribution. Set WSL_DISTRO_NAME and retry.'
+        return 1
+      }
+      command code --remote "wsl+$WSL_DISTRO_NAME" "$PWD"
+    else
+      command code "$@"
     fi
   }
 fi

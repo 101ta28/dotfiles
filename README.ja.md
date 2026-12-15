@@ -237,7 +237,7 @@ herdr server reload-config
 
 ### Herdr app（Linux / Windows）
 
-Herdr の WSL 端末で `WSL_DISTRO_NAME` が未設定の場合、zsh は `wslpath` からディストリビューションの登録名を取得して設定します。Windows 版 VS Code に WSL 拡張機能をインストールしておくと、`code .` で現在のフォルダーを WSL に接続した状態で開けます。
+Herdr の WSL 端末で `WSL_DISTRO_NAME` が未設定の場合、zsh は `wslpath` からディストリビューションの登録名を取得して設定します。Windows 版 VS Code に WSL 拡張機能をインストールしておくと、`code .` は必要に応じて登録名を再取得し、`--remote wsl+<登録名>` と現在の Linux パスを指定してフォルダーを開きます。取得に失敗した場合は、`WSL_DISTRO_NAME` に登録名を設定してから再実行してください。
 
 Linux / WSL の Herdr 端末では、対話型 zsh から `codex` を起動すると、起動時の作業ディレクトリを Herdr が読み取れるようにシェルを1つ残します。これにより、移動後に Codex を起動しても、space の自動名に最初の端末の移動先が反映されます。手動で付けた名前は変わりません。
 
