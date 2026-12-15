@@ -391,7 +391,7 @@ Exit Codex, run `source ~/.zshenv` in the launching Zsh, and start Codex again. 
 ## AI Tool Integration
 
 ### Codex CLI
-- Installed via `bun install -g @openai/codex`
+- Both `installer.sh` and `update.sh` run the [official standalone installer](https://learn.chatgpt.com/docs/codex/cli#getting-started) each time to install or update Codex CLI with `curl -fsSL https://chatgpt.com/codex/install.sh | sh`. If you previously installed Codex with Bun, check `type -a codex` to see which executable takes precedence.
 - Configuration directory: `~/.codex/`
 - Agent instructions: synced from `.config/.codex/AGENTS.md` to `~/.codex/AGENTS.md`. They instruct Codex to omit its own `Co-authored-by` trailer when creating or amending commits.
 - Browser selection: use `terminal-browser` to review pages with the user or let them interact with the page; use `agent-browser` for work the agent can complete independently. Default to `agent-browser` when no shared view is needed, honor an explicit user choice, and switch to `terminal-browser` if user participation becomes necessary.

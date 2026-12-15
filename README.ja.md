@@ -391,7 +391,7 @@ Codexを終了し、起動元のZshで `source ~/.zshenv` を実行してから�
 ## AIツール連携
 
 ### Codex CLI
-- `bun install -g @openai/codex` でインストールされます
+- `installer.sh` と `update.sh` は毎回 `curl -fsSL https://chatgpt.com/codex/install.sh | sh` で[公式のスタンドアロンインストーラー](https://learn.chatgpt.com/ja-JP/docs/codex/cli#getting-started)を実行し、Codex CLI を導入・更新します。以前 Bun で導入した場合は、`type -a codex` でどの実行ファイルが優先されるか確認してください。
 - 設定ディレクトリ: `~/.codex/`
 - エージェント指示書: `.config/.codex/AGENTS.md` から `~/.codex/AGENTS.md` へ同期します。コミットを作成・修正する際に、Codex 自身を `Co-authored-by` 行に追加しないよう指示しています。
 - ブラウザーの使い分け: ユーザーとページを確認しながら進める場合や、ユーザーがページを操作する場合は `terminal-browser`、エージェント内で完結する作業は `agent-browser` を使います。画面共有が不要なら `agent-browser` を基本とし、ユーザーの明示的な指定を優先します。途中でユーザーの確認や操作が必要になった場合は `terminal-browser` に切り替えます。

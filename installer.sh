@@ -617,23 +617,17 @@ else
   log_info "lsd already installed"
 fi
 
+# Codex CLI
+log_info "Installing or updating Codex CLI..."
+(
+  set -o pipefail
+  curl -fsSL https://chatgpt.com/codex/install.sh | sh
+)
+log_success "Codex CLI installed or updated"
+
 # bun（bashでインストールするように変更）
 if [ ! -d "$HOME/.bun" ]; then
   install_via_curl "Bun" "https://bun.sh/install" "dummy" "" "bash"  # bashで実行
-fi
-
-# Codex CLI
-if command_exists "bun"; then
-  if ! command_exists "codex"; then
-    log_info "Installing Codex CLI..."
-    bun install -g @openai/codex
-    log_success "Codex CLI installed"
-  else
-    log_info "Codex CLI already installed"
-  fi
-  
-else
-  log_warn "Bun not found, skipping Codex CLI installation"
 fi
 
 # Herdr
