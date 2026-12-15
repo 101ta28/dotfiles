@@ -25,7 +25,7 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/101ta28/dotfiles/main/in
 This will install:
 
 - NVIDIA Container Toolkit (Docker with GPU support)
-- CUDA Toolkit 12.6
+- CUDA Toolkit
 
 ## Post-Installation Setup
 
@@ -93,8 +93,8 @@ The script backs up configuration before optional removal steps and asks separat
 - `installer.sh` - Main installation script
 - `update.sh` - Safe fast-forward update and configuration resync
 - `uninstaller.sh` - Interactive removal with backups
-- `init.vim` - Vim/Neovim configuration and dpp.vim startup
-- `.config/nvim/dpp.ts` - dpp.vim plugin definitions
+- `init.vim` - Shared Vim and Neovim settings
+- `sync-vim-plugins.sh` - Install and update native editor packages
 - `.config/herdr/config.toml` - Herdr configuration synced to `~/.config/herdr/config.toml`
 - `.config/herdr-app/keys.json` - Shared Linux/Windows Herdr app keybindings that prioritize Codex CLI
 - `.config/herdr-app/apply-windows.ps1` - Apply the shared keybindings on Windows with a backup
@@ -113,7 +113,7 @@ The script backs up configuration before optional removal steps and asks separat
 - **Zsh**: Uses Prezto framework. Aliases and environment variables are defined in `.zshrc`
 - **Git**: `.gitconfig` sets up GPG signing, aliases, and Git LFS
 - **Jujutsu**: A personal TOML configuration holds identity and signing settings; `.zshrc` loads standard and dynamic completions
-- **Editor**: `init.vim` loads dpp.vim; `dpp.ts` defines plugins through Denops
+- **Editor**: Vim and Neovim load the same plugins from `~/.vim/pack/dotfiles/start/`
 
 ### How installer.sh Works
 
@@ -121,21 +121,21 @@ The script backs up configuration before optional removal steps and asks separat
 2. Clone the dotfiles repository
 3. Install Prezto (Zsh framework)
 4. Create symbolic links for configuration files
-5. Bootstrap dpp.vim, Denops, and the required installer/Git extensions
+5. Install or update lightline.vim and lexima.vim with Git
 6. Restore the declared Agent Skills into the user-level shared skills directory
-7. Auto-install development tools (Deno, Node.js, pnpm, Rust, Bun, uv, etc.)
+7. Auto-install development tools (Node.js LTS, pnpm, Rust, Bun, uv, etc.)
 
 The default-shell change takes effect at the next login or in a new terminal. Run `exec zsh` to use it immediately in the current session.
 
 ### Development Environment
 
-- **JavaScript/TypeScript**: NVM, Node.js, pnpm, Bun, Deno (required by dpp.vim)
+- **JavaScript/TypeScript**: NVM, Node.js, pnpm, Bun
 - **Python**: uv (fast package manager)
 - **Rust**: rustup, Cargo, cargo-binstall (when needed to install Jujutsu)
 - **Version control**: Git, Jujutsu (`jj`)
 - **Browser tools**: terminal-browser, agent-browser (including its browser and Linux libraries)
 - **Others**: Go, Herdr, CUDA (GPU computing), GitHub CLI
-- **GPU/CUDA** (optional): NVIDIA Container Toolkit, CUDA Toolkit 12.6
+- **GPU/CUDA** (optional): NVIDIA Container Toolkit, CUDA Toolkit
 
 ## Common Commands
 
@@ -148,21 +148,15 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/101ta28/dotfiles/main/in
 
 ### Vim/Neovim
 
+Vim and Neovim use native packages to load `lightline.vim` for the status line and `lexima.vim` for bracket pairing. Neither Deno nor Denops is required.
+
+`installer.sh` and `update.sh` install plugins under `~/.vim/pack/dotfiles/start/` and update existing checkouts with `git pull --ff-only`. To install or update just the plugins, run the following command.
+
 ```bash
-# Edit init.vim with Neovim
-nvim ~/.config/nvim/init.vim
-
-# Edit dpp.vim plugin definitions
-nvim ~/.config/nvim/dpp.ts
-
-# Run inside Vim/Neovim when manual installation or updates are needed
-:DppInstall
-:DppUpdate
+bash ~/.dfiles/sync-vim-plugins.sh
 ```
 
-dpp.vim requires Deno 2.3.0+, denops.vim 8.0+, and a supported editor (Neovim 0.11.3+ or Vim 9.1.1646+). The installer installs Deno and warns when the APT-provided Neovim is too old.
-
-When upgrading an existing installation, `update.sh` removes only the obsolete symlinks created by this repository. After confirming dpp works, the unused `~/.cache/dein` directory can be removed manually.
+Migration removes the old `dpp.ts` symlink only if it points into this checkout. It preserves `~/.cache/dpp` and any existing Deno installation.
 
 ### Codex CLI
 
@@ -174,7 +168,7 @@ codex --version
 nvim ~/.codex/AGENTS.md
 ```
 
-`installer.sh` and `update.sh` merge the keys in `.config/.codex/config.toml` into `~/.codex/config.toml`. On the first run, `uv` downloads the TOML library (`tomlkit`). Each sync sets `model` to `gpt-6.3-astra` and `model_reasoning_effort` to `medium`. It also applies the `tui.status_line` list, including the permissions and approval mode indicators, and preserves personal settings such as keybindings.
+`installer.sh` and `update.sh` merge the keys in `.config/.codex/config.toml` into `~/.codex/config.toml`. On each sync, `uv` checks for the latest compatible version of `tomlkit`. Each sync sets `model` to `gpt-6.3-astra` and `model_reasoning_effort` to `medium`. It also applies the `tui.status_line` list, including the permissions and approval mode indicators, and preserves personal settings such as keybindings.
 
 Both scripts also copy `.config/.codex/rules/*.rules` to `~/.codex/rules/`. Files with the same name are updated; other rule files, including locally saved approvals in `default.rules`, are preserved. Restart Codex after syncing to load the settings and rules.
 
@@ -192,7 +186,7 @@ Codex runs Herdr commands directly and filters the returned output. For example,
 
 ### pnpm
 
-pnpm 11 is installed globally through npm after the NVM-managed Node.js LTS installation. On WSL, a pnpm executable inherited from the Windows PATH is ignored so that a native Linux installation is used. Verify it with:
+Each install and update fetches the latest stable nvm release from GitHub, runs `nvm install --lts`, and installs `pnpm@latest` globally through npm. On WSL, a pnpm executable inherited from the Windows PATH is ignored so that a native Linux installation is used. Verify it with:
 
 ```bash
 pnpm --version
@@ -358,7 +352,7 @@ git config --global commit.gpgSign true
 - Commits are automatically GPG signed (if configured)
 - `ls` command is aliased to `lsd` (feature-rich ls written in Rust)
 - Japanese input is configured with fcitx
-- dpp.vim generates state and installs plugins defined in `dpp.ts` on first editor startup
+- Restart Vim or Neovim after updating plugins.
 - Codex instructions and execution policy rules are managed under `.config/.codex/`; run `update.sh` or rerun the installer to sync them and remove paths listed in `obsolete-paths.txt`
 - Agent Skills declared in `.config/agents/skills.txt` are managed under `.config/agents/` and restored additively; `~/.agents` itself is not tracked by Git. terminal-browser also provides its own bundled skill through its setup process
 - Git LFS is enabled for handling large files
@@ -371,11 +365,11 @@ If Codex reports `codex_tui` startup failure and a Squid HTTP 503 page for `127.
 
 Exit Codex, run `source ~/.zshenv` in the launching Zsh, and start Codex again. Already-running processes do not pick up the updated environment.
 
-### dpp.vim not working
+### Plugins not loading
 
-1. Check versions with `deno --version` and `nvim --version` (or `vim --version`)
-2. Ensure `~/.cache/dpp` is writable and the bootstrap repositories exist below `~/.cache/dpp/repos/github.com`
-3. Restart the editor to regenerate state, then run `:DppInstall`; use `:DppUpdate` for later updates
+1. Check that `:set packpath?` includes your `~/.vim` directory.
+2. Check the output of `bash ~/.dfiles/sync-vim-plugins.sh`. It skips directories with local edits or a different remote.
+3. Restart the editor and check `:scriptnames` for `lightline.vim` and `lexima.vim`.
 
 ### GPG signing errors
 
@@ -388,7 +382,7 @@ Exit Codex, run `source ~/.zshenv` in the launching Zsh, and start Codex again. 
 1. Check NVIDIA driver installation: `nvidia-smi`
 2. Verify CUDA Toolkit installation: `nvcc --version`
 3. System restart may be required
-4. For Ubuntu versions other than 22.04, CUDA installation script may need adjustments
+4. Check that NVIDIA provides a CUDA repository for your Ubuntu release. With `--gpu`, x86_64 systems install the latest keyring from that repository and update `cuda-toolkit` through APT.
 
 ## AI Tool Integration
 

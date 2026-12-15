@@ -2,7 +2,7 @@
 
 ## Project Structure & Module Organization
 
-This repository manages a personal Ubuntu/WSL development environment. Root-level dotfiles such as `.zshrc`, `.zpreztorc`, and `.gitconfig.template` configure the shell and Git. `init.vim` defines editor behavior, while `.config/nvim/dpp.ts` defines plugins managed by dpp.vim and Denops. Lifecycle scripts are `installer.sh`, `update.sh`, and `uninstaller.sh`; `setup-user.sh` collects per-user Git settings. Codex configuration is under `.config/.codex/`. Shared Agent Skills are declared in `.config/agents/skills.txt`, with local files under `.config/agents/skills/`. Keep English and Japanese documentation aligned in `README.md` and `README.ja.md` when behavior changes.
+This repository manages a personal Ubuntu/WSL development environment. Root-level dotfiles such as `.zshrc`, `.zpreztorc`, and `.gitconfig.template` configure the shell and Git. `init.vim` defines editor behavior, while `sync-vim-plugins.sh` installs and updates native Vim and Neovim packages. Lifecycle scripts are `installer.sh`, `update.sh`, and `uninstaller.sh`; `setup-user.sh` collects per-user Git settings. Codex configuration is under `.config/.codex/`. Shared Agent Skills are declared in `.config/agents/skills.txt`, with local files under `.config/agents/skills/`. Keep English and Japanese documentation aligned in `README.md` and `README.ja.md` when behavior changes.
 
 ## Build, Test, and Development Commands
 

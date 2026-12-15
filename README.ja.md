@@ -25,7 +25,7 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/101ta28/dotfiles/main/in
 以下がインストールされます：
 
 - NVIDIA Container Toolkit（Docker GPU サポート）
-- CUDA Toolkit 12.6
+- CUDA Toolkit
 
 ## インストール後の設定
 
@@ -93,8 +93,8 @@ JujutsuとGitを併用するcheckoutでは、`jj git fetch` で取得し、設�
 - `installer.sh` - メインインストールスクリプト
 - `update.sh` - fast-forwardによる安全な更新と設定の再同期
 - `uninstaller.sh` - バックアップ付きの対話式削除
-- `init.vim` - Vim/Neovim設定とdpp.vimの起動処理
-- `.config/nvim/dpp.ts` - dpp.vimのプラグイン定義
+- `init.vim` - Vim と Neovim の共通設定
+- `sync-vim-plugins.sh` - 標準パッケージとしてプラグインを導入・更新するスクリプト
 - `.config/herdr/config.toml` - `~/.config/herdr/config.toml` と同期するHerdr設定
 - `.config/herdr-app/keys.json` - Codex CLIの操作を優先するLinux・Windows共通のキー設定
 - `.config/herdr-app/apply-windows.ps1` - バックアップ付きでWindows用設定を反映するスクリプト
@@ -113,7 +113,7 @@ JujutsuとGitを併用するcheckoutでは、`jj git fetch` で取得し、設�
 - **Zsh設定**: Preztoフレームワークを使用。`.zshrc`でエイリアスと環境変数を定義
 - **Git設定**: `.gitconfig`でGPG署名、エイリアス、Git LFSを設定
 - **Jujutsu設定**: 個人用のTOMLファイルに名前・メールアドレス・署名設定を保存し、`.zshrc`で標準補完と動的補完を読み込む
-- **エディタ設定**: `init.vim`でdpp.vimを起動し、`dpp.ts`からDenops経由でプラグインを定義
+- **エディター設定**: Vim と Neovim が `~/.vim/pack/dotfiles/start/` から同じプラグインを読み込みます
 
 ### installer.shの動作
 
@@ -121,21 +121,21 @@ JujutsuとGitを併用するcheckoutでは、`jj git fetch` で取得し、設�
 2. dotfilesリポジトリをクローン
 3. Prezto（Zshフレームワーク）をインストール
 4. 各設定ファイルのシンボリックリンクを作成
-5. dpp.vim、Denops、インストーラー/Git拡張をbootstrap
+5. Git で lightline.vim と lexima.vim を導入・更新
 6. 宣言されたAgent Skillsをユーザー共通のスキルディレクトリへ復元
-7. 開発ツール（Deno、Node.js、pnpm、Rust、Bun、uv等）を自動インストール
+7. 開発ツール（Node.js LTS、pnpm、Rust、Bun、uv等）を自動インストール
 
 既定シェルの変更は次回のログインまたは新しいターミナルから有効になります。現在のセッションですぐに使う場合は `exec zsh` を実行してください。
 
 ### 開発環境
 
-- **JavaScript/TypeScript**: NVM、Node.js、pnpm、Bun、Deno（dpp.vimで必須）
+- **JavaScript/TypeScript**: NVM、Node.js、pnpm、Bun
 - **Python**: uv（高速パッケージマネージャ）
 - **Rust**: rustup、Cargo、cargo-binstall（Jujutsuの導入に必要な場合）
 - **バージョン管理**: Git、Jujutsu（`jj`）
 - **ブラウザーツール**: terminal-browser、agent-browser（ブラウザー本体とLinux用ライブラリを含む）
 - **その他**: Go、Herdr、CUDA（GPU計算）、GitHub CLI
-- **GPU/CUDA** (オプション): NVIDIA Container Toolkit、CUDA Toolkit 12.6
+- **GPU/CUDA** (オプション): NVIDIA Container Toolkit、CUDA Toolkit
 
 ## よく使うコマンド
 
@@ -148,21 +148,15 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/101ta28/dotfiles/main/in
 
 ### Vim/Neovim関連
 
+Vim と Neovim は標準のパッケージ機能で、ステータスライン用の `lightline.vim` と括弧補完用の `lexima.vim` を読み込みます。Deno と Denops は不要です。
+
+`installer.sh` と `update.sh` はプラグインを `~/.vim/pack/dotfiles/start/` に配置し、既存のプラグインは `git pull --ff-only` で更新します。プラグインだけを導入・更新するには次のコマンドを実行します。
+
 ```bash
-# Neovimでinit.vimを編集
-nvim ~/.config/nvim/init.vim
-
-# dpp.vimのプラグイン定義を編集
-nvim ~/.config/nvim/dpp.ts
-
-# 手動インストール・更新が必要な場合にVim/Neovim内で実行
-:DppInstall
-:DppUpdate
+bash ~/.dfiles/sync-vim-plugins.sh
 ```
 
-dpp.vimにはDeno 2.3.0以上、denops.vim 8.0以上、および対応エディター（Neovim 0.11.3以上またはVim 9.1.1646以上）が必要です。インストーラーはDenoを導入し、APT版Neovimが古い場合は警告します。
-
-既存環境の更新時、`update.sh`はこのリポジトリが作成した旧symlinkだけを削除します。dppの動作確認後、不要になった`~/.cache/dein`は手動で削除できます。
+移行時には、このリポジトリの旧 `dpp.ts` を指すシンボリックリンクだけを解除します。`~/.cache/dpp` と既存の Deno は残ります。
 
 ### Codex CLI
 
@@ -192,7 +186,7 @@ Codex は Herdr コマンドを単独で実行し、返ってきた出力から�
 
 ### pnpm
 
-nvmで管理するNode.js LTSの導入後、npmを使ってpnpm 11をグローバルインストールします。WSLではWindowsのPATHから継承されたpnpmを無視し、Linux版を導入します。次のコマンドで確認できます：
+インストール・更新のたびに GitHub から nvm の最新安定版を取得し、`nvm install --lts` で最新 LTS の Node.js を導入します。続いて npm で `pnpm@latest` をグローバルにインストールします。WSLではWindowsのPATHから継承されたpnpmを無視し、Linux版を導入します。次のコマンドで確認できます：
 
 ```bash
 pnpm --version
@@ -358,7 +352,7 @@ git config --global commit.gpgSign true
 - コミット時は自動的にGPG署名が付与されます（設定している場合）
 - `ls`コマンドは`lsd`（Rust製の高機能ls）にエイリアスされています
 - 日本語入力にはfcitxが設定されています
-- dpp.vimは初回エディター起動時にstateを生成し、`dpp.ts`で定義したプラグインをインストールします
+- プラグインの更新後は Vim または Neovim を再起動してください。
 - Codex向け指示書と実行ポリシールールは `.config/.codex/` で管理します。`update.sh` またはインストーラーを実行すると、同期と `obsolete-paths.txt` に記載したパスの除去が行われます
 - `.config/agents/skills.txt` に記載したAgent Skillsは `.config/agents/` で管理し、加算型で復元します。`~/.agents` 自体はGit管理しません。terminal-browserの同梱スキルは公式のセットアップ処理が別途導入します
 - Git LFSが有効化されています（大容量ファイルの取り扱いに対応）
@@ -371,11 +365,11 @@ Codexで `codex_tui` の起動に失敗し、`127.0.0.1` に対するSquidのHTT
 
 Codexを終了し、起動元のZshで `source ~/.zshenv` を実行してから、Codexを起動し直してください。起動済みのプロセスには環境変数の変更が反映されません。
 
-### dpp.vimが動作しない場合
+### プラグインが読み込まれない場合
 
-1. `deno --version` と `nvim --version`（または `vim --version`）でバージョンを確認
-2. `~/.cache/dpp`が書き込み可能で、`~/.cache/dpp/repos/github.com`以下にbootstrap用リポジトリがあることを確認
-3. エディターを再起動してstateを再生成後、`:DppInstall`を実行。以後の更新は`:DppUpdate`を使用
+1. `:set packpath?` で `~/.vim` のパスが含まれているか確認します。
+2. `bash ~/.dfiles/sync-vim-plugins.sh` の出力を確認します。手元に変更がある場合や取得元が異なる場合は、そのディレクトリをスキップします。
+3. エディターを再起動し、`:scriptnames` で `lightline.vim` と `lexima.vim` を確認します。
 
 ### GPG署名でエラーが発生する場合
 
@@ -388,7 +382,7 @@ Codexを終了し、起動元のZshで `source ~/.zshenv` を実行してから�
 1. NVIDIA ドライバーが正しくインストールされているか確認：`nvidia-smi`
 2. CUDA Toolkitのインストール確認：`nvcc --version`
 3. システムの再起動が必要な場合があります
-4. Ubuntu 22.04以外のバージョンでは、CUDAインストールスクリプトの調整が必要な場合があります
+4. 使用中の Ubuntu に対応する CUDA リポジトリがあるか確認してください。x86_64 で `--gpu` を指定すると、そのリポジトリから最新のキーリングを取得し、APT で `cuda-toolkit` を更新します。
 
 ## AIツール連携
 

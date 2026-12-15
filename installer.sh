@@ -6,18 +6,11 @@ set -e
 # 設定
 # =============================================================================
 DFILE_PATH="${DOTFILES_DIR:-$HOME/.dfiles}"
-DPP_DIR="$HOME/.cache/dpp"
 CPU_ARCH="$(uname -m)"
 case "$CPU_ARCH" in
   amd64) CPU_ARCH=x86_64 ;;
   arm64) CPU_ARCH=aarch64 ;;
 esac
-
-# バージョン情報
-NVM_VERSION="v0.40.2"
-PNPM_VERSION="latest-11"
-DENO_MIN_VERSION="2.3.0"
-NEOVIM_MIN_VERSION="0.11.3"
 
 # カラー出力用
 GREEN='\033[0;32m'
@@ -299,7 +292,7 @@ sync_codex_config() {
   mkdir -p "$HOME/.codex/rules"
 
   if [ -f "$codex_source/config.toml" ]; then
-    uv run --script "$DFILE_PATH/sync-codex-config.py" \
+    uv run --upgrade-package tomlkit --script "$DFILE_PATH/sync-codex-config.py" \
       "$codex_source/config.toml" "$HOME/.codex/config.toml" || return $?
   fi
 
@@ -375,6 +368,51 @@ install_via_curl() {
   fi
 }
 
+install_node_tools() {
+  local release tag
+  release="$(curl -fsSL https://api.github.com/repos/nvm-sh/nvm/releases/latest)"
+  tag="$(jq -er '.tag_name' <<< "$release")"
+  if [[ ! "$tag" =~ ^v[0-9]+[.][0-9]+[.][0-9]+$ ]]; then
+    log_error "Invalid nvm release tag: $tag"
+    return 1
+  fi
+
+  export NVM_DIR="$HOME/.nvm"
+  mkdir -p "$NVM_DIR"
+  log_info "Installing nvm $tag..."
+  (
+    set -o pipefail
+    curl -fsSL "https://raw.githubusercontent.com/nvm-sh/nvm/$tag/install.sh" |
+      PROFILE=/dev/null NVM_INSTALL_VERSION="$tag" bash
+  )
+  . "$NVM_DIR/nvm.sh"
+  nvm install --lts
+  if ! linux_command_exists npm; then
+    log_error "Linux npm is required to install pnpm"
+    return 1
+  fi
+  npm install --global pnpm@latest
+}
+
+install_cuda_toolkit() (
+  set -o pipefail
+  supports_arch "CUDA Toolkit (x86_64 repository)" x86_64 || return 0
+  local distro repo index keyring tmp_dir
+  distro="$(. /etc/os-release; printf '%s%s' "$ID" "${VERSION_ID//./}")"
+  repo="https://developer.download.nvidia.com/compute/cuda/repos/$distro/x86_64"
+  index="$(curl -fsSL "$repo/")"
+  keyring="$(grep -oE 'cuda-keyring_[0-9][0-9.-]*_all[.]deb' <<< "$index" | sort -V | tail -n 1)" || {
+    log_error "Could not find cuda-keyring in $repo"
+    return 1
+  }
+  tmp_dir="$(mktemp -d)"
+  trap 'rm -f "$tmp_dir/$keyring"; rmdir "$tmp_dir"' EXIT
+  curl -fsSL "$repo/$keyring" -o "$tmp_dir/$keyring"
+  sudo dpkg -i "$tmp_dir/$keyring"
+  sudo apt update
+  sudo apt install -y cuda-toolkit
+)
+
 # ブラウザー本体と依存ライブラリを、Agent Skillsより先に用意する。
 install_browser_tools() {
   supports_arch "agent-browser and terminal-browser" x86_64 aarch64 || return 0
@@ -434,6 +472,7 @@ while [[ $# -gt 0 ]]; do
       ;;
     --help|-h)
       echo "Usage: $0 [OPTIONS]"
+      echo "Install dotfiles and tools, including shared Vim and Neovim plugins."
       echo "Options:"
       echo "  --gpu     Install GPU/CUDA development tools and enable CUDA shell paths"
       echo "  --update-jj  Update the active Cargo-installed Jujutsu release (used by update.sh)"
@@ -501,7 +540,7 @@ fi
 # Neovim 設定
 mkdir -p ~/.config/nvim
 create_symlink "$DFILE_PATH/init.vim" "$HOME/.config/nvim/init.vim"
-create_symlink "$DFILE_PATH/.config/nvim/dpp.ts" "$HOME/.config/nvim/dpp.ts"
+remove_managed_symlink "$HOME/.config/nvim/dpp.ts" "$DFILE_PATH/.config/nvim/dpp.ts"
 remove_managed_symlink "$HOME/.config/nvim/dein.toml" "$DFILE_PATH/.config/nvim/dein.toml"
 remove_managed_symlink "$HOME/.config/nvim/dein_lazy.toml" "$DFILE_PATH/.config/nvim/dein_lazy.toml"
 
@@ -522,14 +561,9 @@ mkdir -p ~/.local/share/nvim/undo
 log_success "Symbolic links created"
 
 # =============================================================================
-# dpp.vim をセットアップ
+# Vim / Neovim 共通の標準パッケージ
 # =============================================================================
-log_info "Setting up dpp.vim bootstrap repositories..."
-mkdir -p "$DPP_DIR/repos/github.com/Shougo" "$DPP_DIR/repos/github.com/vim-denops"
-clone_repo "https://github.com/Shougo/dpp.vim" "$DPP_DIR/repos/github.com/Shougo/dpp.vim" "dpp.vim"
-clone_repo "https://github.com/vim-denops/denops.vim" "$DPP_DIR/repos/github.com/vim-denops/denops.vim" "denops.vim"
-clone_repo "https://github.com/Shougo/dpp-ext-installer" "$DPP_DIR/repos/github.com/Shougo/dpp-ext-installer" "dpp-ext-installer"
-clone_repo "https://github.com/Shougo/dpp-protocol-git" "$DPP_DIR/repos/github.com/Shougo/dpp-protocol-git" "dpp-protocol-git"
+bash "$DFILE_PATH/sync-vim-plugins.sh"
 
 # =============================================================================
 # パッケージインストール (Ubuntu専用)
@@ -537,64 +571,17 @@ clone_repo "https://github.com/Shougo/dpp-protocol-git" "$DPP_DIR/repos/github.c
 log_info "Installing system packages..."
 sudo apt install -y unzip ca-certificates jq ripgrep fzf neovim kleopatra
 
-if command_exists "nvim"; then
-  nvim_version="$(nvim --version | awk 'NR == 1 { sub(/^v/, "", $2); print $2 }')"
-  if ! dpkg --compare-versions "$nvim_version" ge "$NEOVIM_MIN_VERSION"; then
-    log_warn "dpp.vim requires Neovim ${NEOVIM_MIN_VERSION}+; installed version is ${nvim_version}"
-  fi
-fi
-
 # =============================================================================
 # 開発ツールのインストール
 # =============================================================================
 
-# Deno (dpp.vim / denops.vim)
-export DENO_INSTALL="$HOME/.deno"
-export PATH="$DENO_INSTALL/bin:$PATH"
-if supports_arch "Deno" x86_64 aarch64; then
-  if ! command_exists "deno" ||
-     ! dpkg --compare-versions "$(deno --version | awk 'NR == 1 { print $2 }')" ge "$DENO_MIN_VERSION"; then
-    log_info "Installing Deno ${DENO_MIN_VERSION}+ for dpp.vim..."
-    curl -fsSL https://deno.land/install.sh | sh
-    log_success "Deno installed"
-  else
-    log_info "Compatible Deno already installed"
-  fi
-fi
-
-# nvm + node
-if [ ! -d "$HOME/.nvm" ]; then
-  log_info "Installing NVM..."
-  curl -o- "https://raw.githubusercontent.com/nvm-sh/nvm/${NVM_VERSION}/install.sh" | bash
-  log_success "NVM installed"
-fi
-
-# NVMを読み込んでNode.jsをインストール
-export NVM_DIR="$HOME/.nvm"
-if [ -s "$NVM_DIR/nvm.sh" ]; then
-  . "$NVM_DIR/nvm.sh"
-  log_info "Installing Node.js (LTS)..."
-  nvm install --lts
-  log_success "Node.js installed"
-fi
-
-# pnpm
-if command_exists "npm"; then
-  if ! linux_command_exists "pnpm"; then
-    log_info "Installing pnpm (${PNPM_VERSION})..."
-    npm install --global "pnpm@${PNPM_VERSION}"
-    log_success "pnpm installed"
-  else
-    log_info "pnpm already installed"
-  fi
-else
-  log_warn "npm not found, skipping pnpm installation"
-fi
+# nvm + Node.js LTS + pnpm
+install_node_tools
 
 # Browser tools (including Linux browser dependencies)
 install_browser_tools
 
-# uv runs the TOML merge with the version of tomlkit declared in the script.
+# uv runs the TOML merge for Codex settings.
 install_via_curl "uv" "https://astral.sh/uv/install.sh" "uv"
 
 # Codex configuration and Agent Skills
@@ -670,11 +657,14 @@ if [ "$INSTALL_GPU" = true ]; then
   # NVIDIA Container Toolkit (Docker with GPU support)
   if ! command_exists "nvidia-container-runtime"; then
     log_info "Installing NVIDIA Container Toolkit..."
-    distribution=$(. /etc/os-release;echo $ID$VERSION_ID) \
-      && curl -fsSL https://nvidia.github.io/libnvidia-container/gpgkey | sudo gpg --dearmor -o /usr/share/keyrings/nvidia-container-toolkit-keyring.gpg \
-      && curl -s -L https://nvidia.github.io/libnvidia-container/$distribution/libnvidia-container.list | \
-        sed 's#deb https://#deb [signed-by=/usr/share/keyrings/nvidia-container-toolkit-keyring.gpg] https://#g' | \
+    (
+      set -o pipefail
+      curl -fsSL https://nvidia.github.io/libnvidia-container/gpgkey |
+        sudo gpg --dearmor -o /usr/share/keyrings/nvidia-container-toolkit-keyring.gpg
+      curl -fsSL https://nvidia.github.io/libnvidia-container/stable/deb/nvidia-container-toolkit.list |
+        sed 's#deb https://#deb [signed-by=/usr/share/keyrings/nvidia-container-toolkit-keyring.gpg] https://#g' |
         sudo tee /etc/apt/sources.list.d/nvidia-container-toolkit.list
+    )
     sudo apt update
     sudo apt install -y nvidia-container-toolkit
     log_success "NVIDIA Container Toolkit installed"
@@ -682,19 +672,8 @@ if [ "$INSTALL_GPU" = true ]; then
     log_info "NVIDIA Container Toolkit already installed"
   fi
   
-  # CUDA Toolkit (development version)
-  if command_exists "nvcc"; then
-    log_info "CUDA Toolkit already installed"
-  elif supports_arch "CUDA Toolkit (Ubuntu 22.04 x86_64 repository)" x86_64; then
-    log_info "Installing CUDA Toolkit..."
-    wget https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/x86_64/cuda-keyring_1.1-1_all.deb
-    sudo dpkg -i cuda-keyring_1.1-1_all.deb
-    sudo apt update
-    sudo apt install -y cuda-toolkit-12-6
-    rm cuda-keyring_1.1-1_all.deb
-    log_success "CUDA Toolkit installed"
-  fi
-  
+  install_cuda_toolkit
+
   create_symlink "$DFILE_PATH/.zshrc.gpu" "$HOME/.zshrc.gpu"
 
   log_success "GPU/CUDA setup finished."
@@ -709,7 +688,7 @@ fi
 echo ""
 log_success "Setup complete!"
 echo ""
-echo "Launch Vim or Neovim. dpp.vim will generate state and install plugins defined in dpp.ts."
+echo "Restart Vim or Neovim to load the plugins."
 echo ""
 echo "To configure your personal Git and Jujutsu settings, run:"
 echo "  bash -c \"\$(curl -fsSL https://raw.githubusercontent.com/101ta28/dotfiles/main/setup-user.sh)\""

@@ -131,24 +131,12 @@ export PATH="${PATH}:${HOME}/.lmstudio/bin"
 
 
 . "$HOME/.local/bin/env"
-. "${HOME}/.deno/env"
+[[ -s "$HOME/.deno/env" ]] && source "$HOME/.deno/env"
 
 # GnuPG signing from terminal
 export GPG_TTY=$(tty)
 gpg-connect-agent updatestartuptty /bye >/dev/null 2>&1
 
-# pnpm
-export PNPM_HOME="${HOME}/.local/share/pnpm"
-case ":$PATH:" in
-  *":$PNPM_HOME:"*) ;;
-  *) export PATH="$PNPM_HOME:$PATH" ;;
-esac
-. "/home/tatsuya/.deno/env"
-
-# pnpm
-export PNPM_HOME='/home/tatsuya/.local/share/pnpm'
-case ":$PATH:" in
-  *":$PNPM_HOME/bin:"*) ;;
-  *) export PATH="$PNPM_HOME/bin:$PATH" ;;
-esac
-# pnpm end
+# Keep npm's pnpm first while exposing tools installed globally by pnpm.
+export PNPM_HOME="$HOME/.local/share/pnpm"
+path+=("$PNPM_HOME/bin" "$PNPM_HOME")

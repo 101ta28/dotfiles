@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.9"
-# dependencies = ["tomlkit==0.15.2"]
+# dependencies = ["tomlkit"]
 # ///
 """Merge repository-managed Codex settings into the user's TOML file."""
 

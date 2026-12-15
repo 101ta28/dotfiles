@@ -143,7 +143,6 @@ EOF
     # エディタ設定
     remove_symlink "$HOME/.vimrc"
     remove_symlink "$HOME/.config/nvim/init.vim"
-    remove_symlink "$HOME/.config/nvim/dpp.ts"
     local herdr_config="${HERDR_CONFIG_PATH:-${XDG_CONFIG_HOME:-$HOME/.config}/herdr/config.toml}"
     if [[ -L "$herdr_config" || -f "$herdr_config" ]]; then
         remove_symlink "$herdr_config"
@@ -173,14 +172,16 @@ EOF
             log_success "Removed: $HOME/.powerlevel10k"
         fi
         
-        # dpp.vim cache
-        if [[ -d "$HOME/.cache/dpp" ]]; then
-            log_info "Backing up and removing dpp.vim cache..."
-            cp -r "$HOME/.cache/dpp" "$BACKUP_DIR/dpp-cache" 2>/dev/null || true
-            rm -rf "$HOME/.cache/dpp"
-            log_success "Removed: $HOME/.cache/dpp"
-        fi
-        
+        # Preserve other packages and the old dpp cache.
+        local repo plugin
+        for repo in itchyny/lightline.vim cohama/lexima.vim; do
+            plugin="$HOME/.vim/pack/dotfiles/start/${repo##*/}"
+            if [[ ! -L "$plugin" && -d "$plugin/.git" &&
+                  "$(git -C "$plugin" config --get remote.origin.url)" == "https://github.com/$repo" ]]; then
+                mv -- "$plugin" "$BACKUP_DIR/"
+            fi
+        done
+
         # Neovim undo directory
         if [[ -d "$HOME/.local/share/nvim/undo" ]]; then
             log_info "Removing Neovim undo directory..."
@@ -209,7 +210,7 @@ EOF
     # =================================================================
     # 3. インストールされたツールの削除（オプション）
     # =================================================================
-    if confirm_action "Remove installed modern tools (bun, uv, deno, herdr, lsd, etc.)"; then
+    if confirm_action "Remove installed modern tools (bun, uv, herdr, lsd, etc.)"; then
         log_info "Removing installed tools..."
         
         # Bun
@@ -217,13 +218,6 @@ EOF
             log_info "Removing Bun..."
             rm -rf "$HOME/.bun"
             log_success "Removed: Bun"
-        fi
-        
-        # Deno
-        if [[ -d "$HOME/.deno" ]]; then
-            log_info "Removing Deno..."
-            rm -rf "$HOME/.deno"
-            log_success "Removed: Deno"
         fi
         
         # uv

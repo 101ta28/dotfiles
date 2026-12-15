@@ -27,7 +27,8 @@ Fast-forward the current dotfiles checkout and reapply its configuration.
 The update stops without changing files when the checkout has local changes.
 Colocated Jujutsu workspaces fetch with jj and advance an empty working copy
 to trunk() only when its parent can be fast-forwarded.
-After updating the checkout, refresh the active Cargo-installed Jujutsu release.
+The installer then syncs shared Vim and Neovim plugins and refreshes the
+active Cargo-installed Jujutsu release.
 
 Options:
   --gpu     Install or refresh optional GPU/CUDA tooling and enable CUDA shell paths
@@ -138,6 +139,6 @@ if [ "$INSTALL_GPU" = true ]; then
   installer_args+=(--gpu)
 fi
 
-log_info "Reapplying links and required tools..."
+log_info "Reapplying links, syncing Vim and Neovim plugins, and updating tools..."
 "$DFILE_PATH/installer.sh" "${installer_args[@]}"
 log_success "Dotfiles update complete."

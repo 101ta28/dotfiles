@@ -6,62 +6,10 @@ if &compatible
   set nocompatible
 endif
 
-" =============================================================================
-" dpp.vim Configuration
-" =============================================================================
-
-const s:dpp_base = expand('~/.cache/dpp')
-const s:dpp_repos = s:dpp_base . '/repos/github.com'
-const s:dpp_src = s:dpp_repos . '/Shougo/dpp.vim'
-const s:denops_src = s:dpp_repos . '/vim-denops/denops.vim'
-const s:dpp_installer_src = s:dpp_repos . '/Shougo/dpp-ext-installer'
-const s:dpp_git_src = s:dpp_repos . '/Shougo/dpp-protocol-git'
-const s:config_home = expand('~/.config/nvim')
-const s:dpp_config = s:config_home . '/dpp.ts'
-
-function! s:make_dpp_state() abort
-  echohl WarningMsg
-  echom 'dppのstateを生成します。初回は完了までお待ちください。'
-  echohl None
-  call dpp#make_state(s:dpp_base, s:dpp_config)
-endfunction
-
-function! s:on_dpp_state_ready() abort
-  echom 'dppのstate生成が完了しました。プラグインをインストールします。'
-  call dpp#async_ext_action('installer', 'install')
-endfunction
-
-if isdirectory(s:dpp_src) && filereadable(s:dpp_config)
-  execute 'set runtimepath^=' . fnameescape(s:dpp_src)
-
-  if dpp#min#load_state(s:dpp_base)
-    for s:bootstrap_src in [s:denops_src, s:dpp_installer_src, s:dpp_git_src]
-      if isdirectory(s:bootstrap_src)
-        execute 'set runtimepath^=' . fnameescape(s:bootstrap_src)
-      endif
-    endfor
-
-    augroup dpp_bootstrap
-      autocmd!
-      autocmd User DenopsReady call <SID>make_dpp_state()
-      autocmd User Dpp:makeStatePost call <SID>on_dpp_state_ready()
-    augroup END
-  endif
-
-  command! DppInstall call dpp#async_ext_action('installer', 'install')
-  command! DppUpdate call dpp#async_ext_action('installer', 'update')
-else
-  echohl WarningMsg
-  echom 'dpp.vimまたはdpp.tsが見つかりません。installer.shを実行してください。'
-  echohl None
+" Vim already searches ~/.vim/pack. Share those packages with Neovim.
+if has('nvim')
+    set packpath^=~/.vim
 endif
-
-" =============================================================================
-" Plugin Notes
-" =============================================================================
-" Currently managed plugins (configured in dpp.ts):
-" - itchyny/lightline.vim - statusline
-" - cohama/lexima.vim - auto close brackets
 
 " =============================================================================
 " Basic Settings
