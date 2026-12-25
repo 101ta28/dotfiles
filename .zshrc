@@ -46,7 +46,8 @@ if [[ -n ${HC_TERMINAL_ID:-} ]] && (( $+commands[wslpath] )); then
         print -u2 'code: Cannot determine the WSL distribution. Set WSL_DISTRO_NAME and retry.'
         return 1
       }
-      command code --remote "wsl+$WSL_DISTRO_NAME" "$PWD"
+      # VS Code's WSL extension already supplies --remote from WSL_DISTRO_NAME.
+      command code "$PWD"
     else
       command code "$@"
     fi
